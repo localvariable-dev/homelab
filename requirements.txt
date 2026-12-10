@@ -1,0 +1,4 @@
+-r requirements-app.txt
+kaggle>=1.6
+jupyter>=1.0
+matplotlib>=3.8
