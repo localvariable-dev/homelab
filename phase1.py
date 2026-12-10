@@ -29,3 +29,18 @@ TEST_SIZE = 0.20
 
 # `street` is an almost unique address field, so it is excluded to avoid a
 # high-cardinality memorization feature. `country` is constant in this file.
+DROP_FEATURES = ["street", "country", "date"]
+NUMERIC_FEATURES = [
+    "bedrooms", "bathrooms", "sqft_living", "sqft_lot", "floors",
+    "waterfront", "view", "condition", "sqft_above", "sqft_basement",
+    "yr_built", "yr_renovated", "sale_year", "sale_month",
+]
+CATEGORICAL_FEATURES = ["city", "statezip"]
+
+
+def load_dataset(archive_path: str | Path = ARCHIVE) -> pd.DataFrame:
+    """Read data.csv from the supplied zip without unpacking the archive."""
+    archive_path = Path(archive_path)
+    if not archive_path.exists():
+        raise FileNotFoundError(f"Dataset archive not found: {archive_path}")
+    with zipfile.ZipFile(archive_path) as archive:
