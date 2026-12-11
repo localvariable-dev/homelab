@@ -122,3 +122,18 @@ def make_pipeline() -> Pipeline:
             ("imputer", SimpleImputer(strategy="constant", fill_value="Unknown")),
             ("encoder", OneHotEncoder(handle_unknown="ignore")),
         ]
+    )
+    prep = ColumnTransformer(
+        [
+            ("numeric", numeric_pipe, NUMERIC_FEATURES),
+            ("categorical", categorical_pipe, CATEGORICAL_FEATURES),
+        ],
+        remainder="drop",
+    )
+    return Pipeline([("prep", prep), ("model", LinearRegression())])
+
+
+def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]:
+    """Compare linear, tuned Ridge, and tuned Lasso; evaluate then save the winner."""
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    MODELS.mkdir(parents=True, exist_ok=True)
