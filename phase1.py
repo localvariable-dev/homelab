@@ -44,3 +44,19 @@ def load_dataset(archive_path: str | Path = ARCHIVE) -> pd.DataFrame:
     if not archive_path.exists():
         raise FileNotFoundError(f"Dataset archive not found: {archive_path}")
     with zipfile.ZipFile(archive_path) as archive:
+        if "data.csv" not in archive.namelist():
+            raise ValueError(f"Expected data.csv in {archive_path}; found {archive.namelist()}")
+        frame = pd.read_csv(archive.open("data.csv"))
+    required = {TARGET, *NUMERIC_FEATURES[:12], *CATEGORICAL_FEATURES, "date"}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"Dataset is missing expected columns: {sorted(missing)}")
+    return frame
+
+
+def inspect_dataset(frame: pd.DataFrame, output_dir: str | Path = ARTIFACTS) -> dict:
+    """Print a compact data audit and save target/feature inspection plots."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    sale_date = pd.to_datetime(frame["date"], errors="coerce")
+    report = {
