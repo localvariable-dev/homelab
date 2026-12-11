@@ -75,3 +75,19 @@ def inspect_dataset(frame: pd.DataFrame, output_dir: str | Path = ARTIFACTS) -> 
     print(f"Target summary:\n{frame[TARGET].describe().to_string()}")
     print(f"Target skew: {report['target_skew']:.3f}")
     print(f"Feature types:\n{frame.dtypes.value_counts().to_string()}")
+    print(f"Constant columns: {report['constant_columns']}")
+
+    positive_prices = frame.loc[frame[TARGET] > 0, TARGET]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    positive_prices.hist(bins=50, ax=axes[0])
+    axes[0].set(title="Sale price (positive rows)", xlabel="Price", ylabel="Count")
+    np.log1p(positive_prices).hist(bins=50, ax=axes[1])
+    axes[1].set(title="log1p(sale price)", xlabel="Log price", ylabel="Count")
+    fig.tight_layout()
+    fig.savefig(output_dir / "target_distributions.png", dpi=150)
+    plt.close(fig)
+
+    clean = frame.loc[frame[TARGET] > 0]
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.scatter(clean["sqft_living"], clean[TARGET], alpha=0.35, s=12)
+    ax.set(title="Living area vs. sale price", xlabel="Living area (sq ft)", ylabel="Sale price")
