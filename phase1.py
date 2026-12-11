@@ -106,3 +106,19 @@ def prepare_features(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     usable["sale_year"] = sale_date.dt.year
     usable["sale_month"] = sale_date.dt.month
     X = usable.drop(columns=[TARGET, *DROP_FEATURES], errors="ignore")
+    y = np.log1p(usable[TARGET].astype(float)).rename("log_price")
+    return X, y
+
+
+def make_pipeline() -> Pipeline:
+    numeric_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ]
+    )
+    categorical_pipe = Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="constant", fill_value="Unknown")),
+            ("encoder", OneHotEncoder(handle_unknown="ignore")),
+        ]
