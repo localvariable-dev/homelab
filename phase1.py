@@ -137,3 +137,19 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
     """Compare linear, tuned Ridge, and tuned Lasso; evaluate then save the winner."""
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     MODELS.mkdir(parents=True, exist_ok=True)
+    X, y = prepare_features(frame)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE
+    )
+    cv = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    specs = {
+        "Linear Regression": (LinearRegression(), None),
+        "Ridge": (Ridge(), {"model__alpha": np.logspace(-3, 3, 19)}),
+        "Lasso": (Lasso(max_iter=30000, random_state=RANDOM_STATE), {"model__alpha": np.logspace(-4, 1, 18)}),
+    }
+
+    rows = []
+    fitted_by_name: dict[str, Pipeline] = {}
+    actual = np.expm1(y_test)
+    for name, (estimator, param_grid) in specs.items():
+        pipeline = make_pipeline()
