@@ -91,3 +91,18 @@ def inspect_dataset(frame: pd.DataFrame, output_dir: str | Path = ARTIFACTS) -> 
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.scatter(clean["sqft_living"], clean[TARGET], alpha=0.35, s=12)
     ax.set(title="Living area vs. sale price", xlabel="Living area (sq ft)", ylabel="Sale price")
+    fig.tight_layout()
+    fig.savefig(output_dir / "living_area_vs_price.png", dpi=150)
+    plt.close(fig)
+    with (output_dir / "data_audit.json").open("w", encoding="utf-8") as file:
+        json.dump(report, file, indent=2)
+    return report
+
+
+def prepare_features(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    """Prepare Ames-independent features and the log1p target for this dataset."""
+    usable = frame.loc[frame[TARGET] > 0].copy()
+    sale_date = pd.to_datetime(usable["date"], errors="coerce")
+    usable["sale_year"] = sale_date.dt.year
+    usable["sale_month"] = sale_date.dt.month
+    X = usable.drop(columns=[TARGET, *DROP_FEATURES], errors="ignore")
