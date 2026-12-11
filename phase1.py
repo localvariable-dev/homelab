@@ -60,3 +60,18 @@ def inspect_dataset(frame: pd.DataFrame, output_dir: str | Path = ARTIFACTS) -> 
     output_dir.mkdir(parents=True, exist_ok=True)
     sale_date = pd.to_datetime(frame["date"], errors="coerce")
     report = {
+        "rows": int(len(frame)),
+        "columns": int(frame.shape[1]),
+        "duplicate_rows": int(frame.duplicated().sum()),
+        "missing_cells": int(frame.isna().sum().sum()),
+        "nonpositive_prices": int((frame[TARGET] <= 0).sum()),
+        "date_parse_failures": int(sale_date.isna().sum()),
+        "constant_columns": [c for c in frame.columns if frame[c].nunique(dropna=False) <= 1],
+        "target_skew": float(frame[TARGET].skew()),
+    }
+    print(f"Shape: {frame.shape[0]:,} rows x {frame.shape[1]:,} columns")
+    print(f"Duplicate rows: {report['duplicate_rows']}; missing cells: {report['missing_cells']}")
+    print(f"Rows with nonpositive price (excluded from log-target modeling): {report['nonpositive_prices']}")
+    print(f"Target summary:\n{frame[TARGET].describe().to_string()}")
+    print(f"Target skew: {report['target_skew']:.3f}")
+    print(f"Feature types:\n{frame.dtypes.value_counts().to_string()}")
