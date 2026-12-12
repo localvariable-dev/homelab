@@ -1,0 +1,46 @@
+{
+  "dataset_archive": "archive.zip",
+  "dataset_member": "data.csv",
+  "dataset_rows": 4600,
+  "rows_used": 4551,
+  "target": "price",
+  "target_transform": "log1p; prediction API should apply expm1",
+  "dropped_features": [
+    "street",
+    "country",
+    "date"
+  ],
+  "numeric_features": [
+    "bedrooms",
+    "bathrooms",
+    "sqft_living",
+    "sqft_lot",
+    "floors",
+    "waterfront",
+    "view",
+    "condition",
+    "sqft_above",
+    "sqft_basement",
+    "yr_built",
+    "yr_renovated",
+    "sale_year",
+    "sale_month"
+  ],
+  "categorical_features": [
+    "city",
+    "statezip"
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "selected_model": "Ridge",
+  "selected_alpha": 0.46415888336127775,
+  "holdout_metrics": {
+    "test_rmse": 709721.2293314076,
+    "test_mae": 121361.57135401468,
+    "test_r2": -2.3857827557702986
+  },
+  "selection_metric": "5-fold CV RMSE on log1p(price), training split only",
+  "final_fit": "CV-selected estimator refitted on all rows with positive prices after holdout evaluation"
+}

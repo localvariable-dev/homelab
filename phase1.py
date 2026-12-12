@@ -230,3 +230,19 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
         "selected_alpha": None if pd.isna(best_alpha) else float(best_alpha),
         "holdout_metrics": {key: (None if pd.isna(value) else float(value)) for key, value in best_row.items() if key.startswith("test_")},
         "selection_metric": "5-fold CV RMSE on log1p(price), training split only",
+        "final_fit": "CV-selected estimator refitted on all rows with positive prices after holdout evaluation",
+    }
+    with (MODELS / "house_price_model_metadata.json").open("w", encoding="utf-8") as file:
+        json.dump(metadata, file, indent=2)
+    print(f"\nSaved model: {MODELS / 'house_price_model.joblib'}")
+    return results, final_model
+
+
+def run_phase1(archive_path: str | Path = ARCHIVE) -> tuple[pd.DataFrame, Pipeline]:
+    frame = load_dataset(archive_path)
+    inspect_dataset(frame)
+    return train_compare_and_save(frame)
+
+
+if __name__ == "__main__":
+    run_phase1()
