@@ -199,3 +199,19 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
     # for evaluation and are never used to choose the final estimator.
     results = pd.DataFrame(rows).sort_values("cv_rmse_log").reset_index(drop=True)
     results.to_csv(ARTIFACTS / "phase1_model_results.csv", index=False)
+    print("\nModels ranked by training CV RMSE (log-price scale); holdout metrics use original price units:")
+    print(results.to_string(index=False, float_format=lambda value: f"{value:,.4f}"))
+
+    best_row = results.iloc[0]
+    best_name = str(best_row["model"])
+    best_alpha = best_row["alpha"]
+    final_model = make_pipeline()
+    if best_name == "Linear Regression":
+        final_model.set_params(model=LinearRegression())
+    elif best_name == "Ridge":
+        final_model.set_params(model=Ridge(alpha=float(best_alpha)))
+    else:
+        final_model.set_params(model=Lasso(alpha=float(best_alpha), max_iter=30000, random_state=RANDOM_STATE))
+    final_model.fit(X, y)
+    joblib.dump(final_model, MODELS / "house_price_model.joblib")
+
