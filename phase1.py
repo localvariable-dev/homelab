@@ -184,3 +184,18 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
         rows.append(
             {
                 "model": name,
+                "alpha": alpha,
+                "cv_rmse_log": cv_rmse_log,
+                "test_rmse": float(mean_squared_error(actual, predicted) ** 0.5),
+                "test_mae": float(mean_absolute_error(actual, predicted)),
+                "test_r2": float(r2_score(actual, predicted)),
+                "negative_price_predictions": int((predicted < 0).sum()),
+            }
+        )
+        fitted_by_name[name] = fitted
+        print(f"Finished {name}" + (f" (alpha={alpha:g})" if alpha is not None else ""))
+
+    # Select using training-only cross-validation. Holdout metrics are reported
+    # for evaluation and are never used to choose the final estimator.
+    results = pd.DataFrame(rows).sort_values("cv_rmse_log").reset_index(drop=True)
+    results.to_csv(ARTIFACTS / "phase1_model_results.csv", index=False)
