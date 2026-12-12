@@ -153,3 +153,18 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
     actual = np.expm1(y_test)
     for name, (estimator, param_grid) in specs.items():
         pipeline = make_pipeline()
+        pipeline.set_params(model=estimator)
+        if param_grid:
+            search = GridSearchCV(
+                pipeline,
+                param_grid,
+                scoring="neg_root_mean_squared_error",
+                cv=cv,
+                n_jobs=-1,
+                refit=True,
+            )
+            search.fit(X_train, y_train)
+            fitted = search.best_estimator_
+            alpha = float(search.best_params_["model__alpha"])
+            cv_rmse_log = float(-search.best_score_)
+        else:
