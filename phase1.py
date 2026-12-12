@@ -215,3 +215,18 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
     final_model.fit(X, y)
     joblib.dump(final_model, MODELS / "house_price_model.joblib")
 
+    metadata = {
+        "dataset_archive": ARCHIVE.name,
+        "dataset_member": "data.csv",
+        "dataset_rows": int(len(frame)),
+        "rows_used": int(len(X)),
+        "target": TARGET,
+        "target_transform": "log1p; prediction API should apply expm1",
+        "dropped_features": DROP_FEATURES,
+        "numeric_features": NUMERIC_FEATURES,
+        "categorical_features": CATEGORICAL_FEATURES,
+        "split": {"test_size": TEST_SIZE, "random_state": RANDOM_STATE},
+        "selected_model": best_name,
+        "selected_alpha": None if pd.isna(best_alpha) else float(best_alpha),
+        "holdout_metrics": {key: (None if pd.isna(value) else float(value)) for key, value in best_row.items() if key.startswith("test_")},
+        "selection_metric": "5-fold CV RMSE on log1p(price), training split only",
