@@ -168,3 +168,19 @@ def train_compare_and_save(frame: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline]
             alpha = float(search.best_params_["model__alpha"])
             cv_rmse_log = float(-search.best_score_)
         else:
+            fitted = pipeline.fit(X_train, y_train)
+            alpha = None
+            cv_scores = cross_val_score(
+                make_pipeline().set_params(model=estimator),
+                X_train,
+                y_train,
+                scoring="neg_root_mean_squared_error",
+                cv=cv,
+                n_jobs=-1,
+            )
+            cv_rmse_log = float(-cv_scores.mean())
+
+        predicted = np.expm1(fitted.predict(X_test))
+        rows.append(
+            {
+                "model": name,
