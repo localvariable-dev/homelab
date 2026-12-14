@@ -17,3 +17,22 @@ from phase1 import (
     MODELS,
     RANDOM_STATE,
     TARGET,
+    TEST_SIZE,
+    load_dataset,
+    make_pipeline,
+    prepare_features,
+)
+
+
+def _selected_alpha(results: pd.DataFrame, model_name: str) -> float:
+    row = results.loc[results["model"] == model_name]
+    if row.empty or pd.isna(row.iloc[0]["alpha"]):
+        raise ValueError(f"Could not read the Phase 1 selected alpha for {model_name}; rerun phase1.py first")
+    return float(row.iloc[0]["alpha"])
+
+
+def _plot_predictions(actual: np.ndarray, predicted: np.ndarray, output_dir: Path) -> None:
+    lower = float(min(actual.min(), predicted.min()))
+    upper = float(max(actual.max(), predicted.max()))
+    fig, ax = plt.subplots(figsize=(7, 6))
+    ax.scatter(actual, predicted, alpha=0.45, s=18)
