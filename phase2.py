@@ -93,3 +93,22 @@ def run_phase2() -> dict:
     ridge_pipeline.fit(X_train, y_train)
     lasso_pipeline.fit(X_train, y_train)
 
+    actual = np.expm1(y_test.to_numpy())
+    ridge_predicted = np.expm1(ridge_pipeline.predict(X_test))
+    residuals = actual - ridge_predicted
+    abs_errors = np.abs(residuals)
+
+    # Prepare a readable error table. Avoid including street addresses in reports.
+    error_rows = X_test.reset_index(drop=True).copy()
+    error_rows.insert(0, "actual_price", actual)
+    error_rows.insert(1, "predicted_price", ridge_predicted)
+    error_rows.insert(2, "residual_actual_minus_predicted", residuals)
+    error_rows.insert(3, "absolute_error", abs_errors)
+    error_rows = error_rows.sort_values("absolute_error", ascending=False).reset_index(drop=True)
+    error_rows.head(10).to_csv(ARTIFACTS / "phase2_largest_errors.csv", index=False)
+    error_rows.to_csv(ARTIFACTS / "phase2_holdout_predictions.csv", index=False)
+
+    _plot_predictions(actual, ridge_predicted, ARTIFACTS)
+    _plot_residuals(ridge_predicted, residuals, ARTIFACTS)
+
+    ridge_coefficients = _coefficient_table(ridge_pipeline, "Ridge")
