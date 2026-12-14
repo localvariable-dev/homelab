@@ -36,3 +36,22 @@ def _plot_predictions(actual: np.ndarray, predicted: np.ndarray, output_dir: Pat
     upper = float(max(actual.max(), predicted.max()))
     fig, ax = plt.subplots(figsize=(7, 6))
     ax.scatter(actual, predicted, alpha=0.45, s=18)
+    ax.plot([lower, upper], [lower, upper], color="darkorange", linestyle="--", label="Ideal: predicted = actual")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set(title="Holdout: predicted vs. actual price", xlabel="Actual price ($)", ylabel="Predicted price ($)")
+    ax.text(0.02, 0.98, "Log axes show the central cluster and large-price cases", transform=ax.transAxes, va="top", fontsize=9)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(output_dir / "phase2_predicted_vs_actual.png", dpi=160)
+    plt.close(fig)
+
+
+def _plot_residuals(predicted: np.ndarray, residuals: np.ndarray, output_dir: Path) -> None:
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.scatter(predicted, residuals, alpha=0.45, s=18)
+    ax.axhline(0, color="darkorange", linestyle="--", linewidth=1.5)
+    ax.set_xscale("log")
+    ax.set_yscale("symlog", linthresh=100_000)
+    ax.set(title="Holdout residuals vs. predicted price", xlabel="Predicted price ($, log scale)", ylabel="Residual: actual - predicted ($, symmetric log scale)")
+    ax.text(0.02, 0.98, "Symmetric log axis retains large errors and detail near zero", transform=ax.transAxes, va="top", fontsize=9)
