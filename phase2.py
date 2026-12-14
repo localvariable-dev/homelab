@@ -74,3 +74,22 @@ def run_phase2() -> dict:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     results_file = ARTIFACTS / "phase1_model_results.csv"
     if not results_file.exists():
+        raise FileNotFoundError("Run phase1.py first so the selected Ridge/Lasso alphas are available")
+    phase1_results = pd.read_csv(results_file)
+    ridge_alpha = _selected_alpha(phase1_results, "Ridge")
+    lasso_alpha = _selected_alpha(phase1_results, "Lasso")
+
+    frame = load_dataset()
+    X, y = prepare_features(frame)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE
+    )
+    # Refit the chosen regularized models on the training partition only, using
+    # Phase 1's selected alphas. The held-out partition remains diagnostic data.
+    ridge_pipeline = make_pipeline().set_params(model=Ridge(alpha=ridge_alpha))
+    lasso_pipeline = make_pipeline().set_params(
+        model=Lasso(alpha=lasso_alpha, max_iter=30000, random_state=RANDOM_STATE)
+    )
+    ridge_pipeline.fit(X_train, y_train)
+    lasso_pipeline.fit(X_train, y_train)
+
