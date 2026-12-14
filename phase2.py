@@ -55,3 +55,22 @@ def _plot_residuals(predicted: np.ndarray, residuals: np.ndarray, output_dir: Pa
     ax.set_yscale("symlog", linthresh=100_000)
     ax.set(title="Holdout residuals vs. predicted price", xlabel="Predicted price ($, log scale)", ylabel="Residual: actual - predicted ($, symmetric log scale)")
     ax.text(0.02, 0.98, "Symmetric log axis retains large errors and detail near zero", transform=ax.transAxes, va="top", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(output_dir / "phase2_residuals_vs_predicted.png", dpi=160)
+    plt.close(fig)
+
+
+def _coefficient_table(pipeline, label: str) -> pd.DataFrame:
+    feature_names = pipeline.named_steps["prep"].get_feature_names_out()
+    coefficients = np.asarray(pipeline.named_steps["model"].coef_).reshape(-1)
+    if len(feature_names) != len(coefficients):
+        raise ValueError(f"Feature/coef count mismatch for {label}: {len(feature_names)} != {len(coefficients)}")
+    return pd.DataFrame({"feature": feature_names, "coefficient": coefficients}).sort_values(
+        "coefficient", ascending=False, key=lambda values: values.abs()
+    )
+
+
+def run_phase2() -> dict:
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    results_file = ARTIFACTS / "phase1_model_results.csv"
+    if not results_file.exists():
