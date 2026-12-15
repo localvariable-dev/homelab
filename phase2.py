@@ -131,3 +131,22 @@ def run_phase2() -> dict:
         "largest_holdout_actual_price": float(actual.max()),
         "largest_absolute_holdout_error": float(abs_errors.max()),
         "lasso_encoded_features_total": int(len(lasso_coefficients)),
+        "lasso_coefficients_zeroed": int(len(zero_lasso)),
+        "lasso_coefficients_nonzero": int(len(nonzero_lasso)),
+        "numeric_coefficient_unit": "log1p(price) change per 1 standard deviation of the numeric feature",
+        "categorical_coefficient_note": "log1p(price) association for the encoded category indicator; not a causal effect",
+        "reproducibility": {
+            "archive": "archive.zip:data.csv",
+            "test_size": TEST_SIZE,
+            "random_state": RANDOM_STATE,
+            "train_test_split": "fixed random holdout; diagnostics use the same split as Phase 1",
+            "missing_values": "none found in input file; pipeline imputers remain in place",
+            "nonpositive_prices_excluded": int((frame[TARGET] <= 0).sum()),
+            "street_excluded": True,
+            "country_excluded_as_constant": True,
+            "alpha_source": "phase1_model_results.csv; tuning was performed only inside training folds",
+        },
+    }
+    with (ARTIFACTS / "phase2_diagnostics_summary.json").open("w", encoding="utf-8") as file:
+        json.dump(metrics, file, indent=2)
+
