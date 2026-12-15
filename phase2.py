@@ -112,3 +112,22 @@ def run_phase2() -> dict:
     _plot_residuals(ridge_predicted, residuals, ARTIFACTS)
 
     ridge_coefficients = _coefficient_table(ridge_pipeline, "Ridge")
+    lasso_coefficients = _coefficient_table(lasso_pipeline, "Lasso")
+    ridge_coefficients.to_csv(ARTIFACTS / "phase2_ridge_coefficients.csv", index=False)
+    lasso_coefficients.to_csv(ARTIFACTS / "phase2_lasso_coefficients.csv", index=False)
+    nonzero_lasso = lasso_coefficients.loc[lasso_coefficients["coefficient"] != 0].copy()
+    zero_lasso = lasso_coefficients.loc[lasso_coefficients["coefficient"] == 0].copy()
+    nonzero_lasso.to_csv(ARTIFACTS / "phase2_lasso_nonzero_coefficients.csv", index=False)
+    zero_lasso.to_csv(ARTIFACTS / "phase2_lasso_zeroed_features.csv", index=False)
+
+    metrics = {
+        "diagnostic_model": "Ridge",
+        "ridge_alpha_from_phase1": ridge_alpha,
+        "lasso_alpha_from_phase1": lasso_alpha,
+        "holdout_rows": int(len(X_test)),
+        "holdout_rmse_dollars": float(mean_squared_error(actual, ridge_predicted) ** 0.5),
+        "holdout_mae_dollars": float(mean_absolute_error(actual, ridge_predicted)),
+        "holdout_r2": float(r2_score(actual, ridge_predicted)),
+        "largest_holdout_actual_price": float(actual.max()),
+        "largest_absolute_holdout_error": float(abs_errors.max()),
+        "lasso_encoded_features_total": int(len(lasso_coefficients)),
