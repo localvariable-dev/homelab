@@ -150,3 +150,23 @@ def run_phase2() -> dict:
     with (ARTIFACTS / "phase2_diagnostics_summary.json").open("w", encoding="utf-8") as file:
         json.dump(metrics, file, indent=2)
 
+    print("Holdout Ridge diagnostics (original price units):")
+    print(f"RMSE: ${metrics['holdout_rmse_dollars']:,.2f}; MAE: ${metrics['holdout_mae_dollars']:,.2f}; R²: {metrics['holdout_r2']:.4f}")
+    print(f"Holdout maximum actual price: ${metrics['largest_holdout_actual_price']:,.2f}")
+    print(f"Lasso zeroed {metrics['lasso_coefficients_zeroed']} of {metrics['lasso_encoded_features_total']} encoded features")
+    print("\nTen largest absolute Ridge errors:")
+    print(error_rows.head(10)[["actual_price", "predicted_price", "residual_actual_minus_predicted", "absolute_error", "sqft_living", "bedrooms", "city", "statezip"]].to_string(index=False))
+    print("\nStrongest Ridge positive coefficients:")
+    print(ridge_coefficients.nlargest(10, "coefficient").to_string(index=False))
+    print("\nStrongest Ridge negative coefficients:")
+    print(ridge_coefficients.nsmallest(10, "coefficient").to_string(index=False))
+    print("\nStrongest nonzero Lasso positive coefficients:")
+    print(nonzero_lasso.nlargest(10, "coefficient").to_string(index=False))
+    print("\nStrongest nonzero Lasso negative coefficients:")
+    print(nonzero_lasso.nsmallest(10, "coefficient").to_string(index=False))
+    print(f"\nSaved diagnostics and coefficient tables under {ARTIFACTS}")
+    return metrics
+
+
+if __name__ == "__main__":
+    run_phase2()
