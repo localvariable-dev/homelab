@@ -68,3 +68,27 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/health", tags=["system"])
+def health() -> dict:
+    return {"status": "ok", "model_loaded": hasattr(app.state, "model")}
+
+
+@app.get("/api/options", tags=["model"])
+def options() -> dict:
+    """Return categories learned from training so the UI can use valid values."""
+    locations = app.state.locations
+    return {
+        **locations,
+        "sale_months": [
+            {"value": 5, "label": "May 2014"},
+            {"value": 6, "label": "June 2014"},
+            {"value": 7, "label": "July 2014"},
+        ],
+    }
+
+
+@app.get("/api/model-info", tags=["model"])
