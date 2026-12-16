@@ -115,3 +115,27 @@ def model_info() -> dict:
 def predict(payload: PredictionRequest) -> dict:
     locations = app.state.locations
     if payload.city not in locations["cities"]:
+        raise HTTPException(status_code=422, detail="Choose a city listed in the training data.")
+    if payload.statezip not in locations["statezips"]:
+        raise HTTPException(status_code=422, detail="Choose a Washington ZIP code listed in the training data.")
+
+    features = payload.model_dump(exclude={"sale_month"})
+    features["sale_year"] = 2014
+    features["sale_month"] = payload.sale_month
+    row = pd.DataFrame([features])
+    log_price = float(app.state.model.predict(row)[0])
+    try:
+        price = math.expm1(log_price)
+    except OverflowError as exc:
+        raise HTTPException(status_code=422, detail="The model returned an out-of-range estimate for these inputs.") from exc
+    if not math.isfinite(price) or price < 0:
+        raise HTTPException(status_code=422, detail="The model returned an invalid estimate for these inputs.")
+    return {
+        "predicted_price": round(price, 2),
+        "currency": "USD",
+        "display": f"${price:,.0f}",
+        "model": app.state.metadata.get("selected_model"),
+        "target_transform": "expm1 applied to the model's log1p(price) prediction",
+        "training_period": "2014-05-02 to 2014-07-10",
+        "notice": "Historical learning estimate; not a current market valuation.",
+    }
