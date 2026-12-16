@@ -92,3 +92,26 @@ def options() -> dict:
 
 
 @app.get("/api/model-info", tags=["model"])
+def model_info() -> dict:
+    metadata = app.state.metadata
+    metrics = metadata.get("holdout_metrics", {})
+    return {
+        "name": "King County House Price Predictor",
+        "algorithm": metadata.get("selected_model"),
+        "alpha": metadata.get("selected_alpha"),
+        "target": metadata.get("target"),
+        "trained_rows": metadata.get("rows_used"),
+        "training_period": "2014-05-02 to 2014-07-10",
+        "holdout_metrics": metrics,
+        "limitations": [
+            "Trained on historical 2014 King County sales; it does not represent today's market.",
+            "The holdout R² is negative and extreme homes can receive very inaccurate estimates.",
+            "Use as a machine learning demonstration, not as a valuation or financial decision tool.",
+        ],
+    }
+
+
+@app.post("/api/predict", tags=["prediction"])
+def predict(payload: PredictionRequest) -> dict:
+    locations = app.state.locations
+    if payload.city not in locations["cities"]:
