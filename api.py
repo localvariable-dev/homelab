@@ -45,3 +45,26 @@ class PredictionRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    if not MODEL_PATH.is_file():
+        raise RuntimeError(f"Model file not found: {MODEL_PATH}")
+    application.state.model = joblib.load(MODEL_PATH)
+    application.state.metadata = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    prep = application.state.model.named_steps["prep"]
+    encoder = prep.named_transformers_["categorical"].named_steps["encoder"]
+    application.state.locations = {
+        "cities": [str(value) for value in encoder.categories_[0]],
+        "statezips": [str(value) for value in encoder.categories_[1]],
+    }
+    yield
+
+
+app = FastAPI(
+    title="House Price Predictor API",
+    version="1.0.0",
+    description="A FastAPI service for the saved historical King County house price regression pipeline.",
+    lifespan=lifespan,
+)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
