@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.env
+certs/
+archive.zip
+kaggle-api.txt
+data/
+artifacts/
+release/
+notebooks/
+phase1.py
+phase2.py
+requirements.txt
