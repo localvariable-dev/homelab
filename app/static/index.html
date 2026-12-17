@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f8">
+  <meta name="description" content="Explore a machine learning house price estimate using historical King County sales data.">
+  <title>House Price Predictor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="House Price Predictor home">
+        <span class="brand-mark" aria-hidden="true">⌂</span>
+        <span>HOMELAB<span class="brand-dot">.</span></span>
+      </a>
+      <a class="api-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> REGRESSION MODEL · KING COUNTY</p>
+        <h1>A closer look at<br><em>what a home could cost.</em></h1>
+        <p class="hero-text">Explore a model-generated estimate from a home's features and location. Built as a practical machine learning demo with a live prediction API.</p>
+      </div>
+      <div class="hero-stamp" aria-label="Historical data from 2014">
+        <span class="stamp-icon">⌂</span>
+        <span>DATA WINDOW</span>
+        <strong>May—Jul<br>2014</strong>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <span class="notice-icon">i</span>
+      <p><strong>Historical learning demo.</strong> This model was trained on King County transactions from 2014 and has a holdout R² of <strong id="holdout-r2">loading…</strong>. It is not suitable for current home valuations or financial decisions.</p>
+    </div>
+
+    <section class="workspace" aria-label="Estimate a home price">
+      <form id="estimate-form" class="form-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">PROPERTY PROFILE</p>
+            <h2>Tell us about the home</h2>
+          </div>
+          <span class="step-tag">01 <span>/</span> 02</span>
+        </div>
+
+        <fieldset>
+          <legend>Size & layout</legend>
+          <div class="field-grid three">
+            <label>Bedrooms
+              <input name="bedrooms" type="number" min="1" max="20" step="1" value="3" required>
+            </label>
+            <label>Bathrooms
+              <input name="bathrooms" type="number" min="0.5" max="15" step="0.5" value="2" required>
+            </label>
+            <label>Floors
+              <input name="floors" type="number" min="0.5" max="10" step="0.5" value="1" required>
+            </label>
+          </div>
+          <div class="field-grid two">
+            <label>Living area <span class="unit">sq ft</span>
+              <input name="sqft_living" type="number" min="1" max="50000" step="1" value="1930" required>
+            </label>
+            <label>Lot size <span class="unit">sq ft</span>
+              <input name="sqft_lot" type="number" min="1" max="2000000" step="1" value="6000" required>
+            </label>
+            <label>Above-ground area <span class="unit">sq ft</span>
+              <input name="sqft_above" type="number" min="1" max="50000" step="1" value="1930" required>
+            </label>
+            <label>Basement area <span class="unit">sq ft</span>
+              <input name="sqft_basement" type="number" min="0" max="50000" step="1" value="0" required>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Condition & history</legend>
+          <div class="field-grid three">
+            <label>Condition <span class="unit">1—5</span>
+              <select name="condition" required>
+                <option value="1">1 · Poor</option><option value="2">2 · Fair</option>
+                <option value="3" selected>3 · Average</option><option value="4">4 · Good</option><option value="5">5 · Excellent</option>
+              </select>
+            </label>
+            <label>View <span class="unit">0—4</span>
+              <select name="view" required>
+                <option value="0" selected>0 · None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 · Best</option>
+              </select>
+            </label>
+            <label>Waterfront
+              <select name="waterfront" required><option value="0" selected>No</option><option value="1">Yes</option></select>
+            </label>
+            <label>Year built
+              <input name="yr_built" type="number" min="1800" max="2100" step="1" value="1980" required>
+            </label>
+            <label>Year renovated <span class="unit">0 if never</span>
+              <input name="yr_renovated" type="number" min="0" max="2100" step="1" value="0" required>
+            </label>
+            <label>Sale month <span class="unit">2014 data</span>
+              <select name="sale_month" required><option value="5">May 2014</option><option value="6" selected>June 2014</option><option value="7">July 2014</option></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Location</legend>
+          <div class="field-grid two">
+            <label>City
+              <select name="city" id="city-select" required><option value="">Loading cities…</option></select>
+            </label>
+            <label>Washington ZIP
+              <select name="statezip" id="zip-select" required><option value="">Loading ZIP codes…</option></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-footer">
+          <p>All fields are sent to the model API for one prediction.</p>
+          <button id="submit-button" type="submit"><span>Estimate price</span><span aria-hidden="true">→</span></button>
+        </div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </form>
+
+      <aside class="result-card" aria-live="polite">
+        <div class="result-topline"><span class="result-dot"></span> MODEL OUTPUT <span class="result-code">API · /predict</span></div>
+        <div id="result-empty" class="result-empty">
+          <div class="house-illustration" aria-hidden="true"><span>⌂</span></div>
+          <p class="result-label">YOUR ESTIMATE</p>
+          <h2>Ready when<br>you are<span>.</span></h2>
+          <p class="result-helper">Fill in the property details to see the model's estimate.</p>
+        </div>
+        <div id="result-value" class="result-value" hidden>
+          <p class="result-label">HISTORICAL MODEL ESTIMATE</p>
+          <output id="price-output">$—</output>
+          <p class="result-helper">Predicted from the home details and 2014 location data.</p>
+          <div class="result-details">
+            <div><span>Model</span><strong id="model-output">Ridge Regression</strong></div>
+            <div><span>Training window</span><strong>May—Jul 2014</strong></div>
+          </div>
+          <button id="reset-button" type="button" class="reset-button">Start another estimate <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="result-bottom"><span>Built with a scikit-learn pipeline</span><span class="status-pill"><i></i> <span id="api-status">Connecting</span></span></div>
+      </aside>
+    </section>
+
+    <footer class="page-footer">
+      <span>HOMELAB<span class="brand-dot">.</span> · MODEL DEMONSTRATION</span>
+      <span>Historical data is not a current valuation.</span>
+    </footer>
+  </main>
+</body>
+</html>
